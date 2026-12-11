@@ -13,7 +13,10 @@ magnetic field, air pressure, rotation.
 | Twelve files, copy and verdicts | written (see `Sources/Core/Levels.swift`, `Narrative.swift`) |
 | Judging | by conclusion, not by number |
 | Simulator / CI | archived-trace fallback, screenshots on every push |
-| Device build, TestFlight, store page | not started |
+| Device build + signed IPA | done (build 1, `发布/Drift-1.0-1.ipa`) |
+| App Store record | done (app id 6845918974, `com.lixing.compileerrorsdrift`) |
+| TestFlight internal | build 1 attached to `Drift Internal`, tester invited |
+| Store metadata, screenshots for the store, price, availability, review | not started |
 
 ## Build
 
