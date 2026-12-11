@@ -1,0 +1,82 @@
+name: Shots
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "Simulator device name"
+        required: false
+        default: "iPhone 16 Pro Max"
+  push:
+    branches: [main]
+    paths:
+      - "Sources/**"
+      - "project.yml"
+
+jobs:
+  shots:
+    name: Simulator screenshots
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          WANT="${{ inputs.device }}"
+          if [ -z "$WANT" ]; then WANT="iPhone 16 Pro Max"; fi
+          DEVICE=$(xcrun simctl list devices available --json | python3 -c "
+          import json,sys
+          want='$WANT'.lower()
+          d=json.load(sys.stdin)['devices']
+          names=[v['name'] for k in d for v in d[k] if v.get('isAvailable',True)]
+          exact=[n for n in names if n.lower()==want]
+          sub=[n for n in names if want in n.lower()]
+          print((exact or sub or names)[0])
+          ")
+          echo "device=$DEVICE" >> "$GITHUB_OUTPUT"
+          echo "Using $DEVICE"
+
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project Drift.xcodeproj \
+            -scheme Drift \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.device }}" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build > shots.log 2>&1 || (grep -n "error:" shots.log | head -40; tail -25 shots.log; exit 1)
+
+      - name: Boot and install
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.device }}" || true
+          xcrun simctl bootstatus "${{ steps.sim.outputs.device }}" -b
+          xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/Drift.app
+
+      - name: Capture
+        run: |
+          mkdir -p shots
+          capture () {
+            xcrun simctl terminate booted com.lixing.compileerrorsdrift || true
+            xcrun simctl launch booted com.lixing.compileerrorsdrift "--screen=$1" > /dev/null
+            sleep 4
+            xcrun simctl io booted screenshot "shots/$1.png"
+          }
+          capture prologue
+          capture home
+          capture level
+          capture archive
+          ls -lh shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drift-shots
+          path: shots
