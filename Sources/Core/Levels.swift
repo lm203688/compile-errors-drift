@@ -78,7 +78,7 @@ enum Levels {
                 "Air gets lighter as you go up. It is the only ruler in the phone that works indoors.",
                 "Zero before you take the first step. Then climb normally, without stopping to read.",
                 "Weather moves the number by centimetres an hour. It cannot move it by a metre in twenty seconds."
-            ]
+            ],
 
             fallback: Fallback(
                 primitive: .field,
@@ -193,7 +193,7 @@ enum Levels {
                 "Three metres is a floor. Six metres is two. The instrument only counts metres.",
                 "Zero in the lobby, before the doors close. Then ride without touching the phone.",
                 "Warm air changes the reading by a hand's width. It cannot add a whole storey."
-            ]
+            ],
 
             fallback: Fallback(
                 primitive: .field,
