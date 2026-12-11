@@ -94,7 +94,24 @@ struct Level: Identifiable, Equatable {
 
     let hints: [String]
 
+    /// A second version of the same file for devices without a barometer. Same
+    /// narrative position, same conclusion, different evidence: the wall's field
+    /// instead of the air's weight.
+    var fallback: Fallback? = nil
+
     var fileNumber: String { String(format: "%02d", id) }
+}
+
+/// Evidence swap for devices that cannot measure air pressure. Most iPads on
+/// Wi-Fi have no barometer, and the file has to still be closable.
+struct Fallback: Equatable {
+    let primitive: Primitive
+    let fieldLabel: String
+    let fieldUnit: String
+    let note: String
+    let choices: [String]
+    let answer: Int
+    let expected: Double
 }
 
 // MARK: - Judging

@@ -79,6 +79,20 @@ enum Levels {
                 "Zero before you take the first step. Then climb normally, without stopping to read.",
                 "Weather moves the number by centimetres an hour. It cannot move it by a metre in twenty seconds."
             ]
+
+            fallback: Fallback(
+                primitive: .field,
+                fieldLabel: "Field against the stair",
+                fieldUnit: "µT",
+                note: "No barometer on this device. Zero at the bottom step and read the landing instead.",
+                choices: [
+                    "The field is the same at both ends of the flight, so the flight is one floor.",
+                    "The field breaks halfway up, which a stair cannot do unless there is steel in it.",
+                    "The instrument is reading the lift motor through the wall."
+                ],
+                answer: 1,
+                expected: 21.0
+            )
         ),
         Level(
             id: 4,
@@ -180,6 +194,20 @@ enum Levels {
                 "Zero in the lobby, before the doors close. Then ride without touching the phone.",
                 "Warm air changes the reading by a hand's width. It cannot add a whole storey."
             ]
+
+            fallback: Fallback(
+                primitive: .field,
+                fieldLabel: "Field against the shaft",
+                fieldUnit: "µT",
+                note: "No barometer on this device. Zero in the lobby and read the shaft wall at the top.",
+                choices: [
+                    "The shaft wall reads the same top and bottom, so the car stopped where it said.",
+                    "The shaft wall reads differently at the top, and the difference is one storey's worth of steel.",
+                    "The readings are noise from the lift machinery."
+                ],
+                answer: 0,
+                expected: 14.0
+            )
         ),
         Level(
             id: 8,

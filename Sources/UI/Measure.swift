@@ -77,7 +77,7 @@ struct MeasureView: View {
     private var display: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Caption(text: level.fieldLabel)
+                Caption(text: measurer.fieldLabel)
                 Spacer()
                 Text(level.bug)
                     .font(Face.label(10))
@@ -95,7 +95,7 @@ struct MeasureView: View {
                     .foregroundStyle(Ink.dim)
             }
 
-            Text(measurer.detail.isEmpty ? level.note : measurer.detail)
+            Text(measurer.detail.isEmpty ? measurer.noteText : measurer.detail)
                 .font(Face.label(11))
                 .foregroundStyle(measurer.simulated ? Ink.accent.opacity(0.8) : Ink.dim)
                 .lineSpacing(3)
@@ -137,6 +137,14 @@ struct MeasureView: View {
                 .lineSpacing(5)
                 .foregroundStyle(Ink.body)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if measurer.degraded {
+                Text("This device has no barometer. The file has swapped its evidence: same room, same question, a magnetic reading instead of the air.")
+                    .font(Face.label(10))
+                    .foregroundStyle(Ink.accent.opacity(0.7))
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if hintLevel > 1 {
                 Text(level.hints[min(hintLevel, level.hints.count - 1)])
@@ -180,7 +188,7 @@ struct MeasureView: View {
 
     private var verdictList: some View {
         VStack(spacing: 8) {
-            ForEach(Array(level.choices.enumerated()), id: \.offset) { index, choice in
+            ForEach(Array(measurer.choices.enumerated()), id: \.offset) { index, choice in
                 Button {
                     measurer.answer(index)
                 } label: {
